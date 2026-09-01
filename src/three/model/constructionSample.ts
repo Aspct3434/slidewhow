@@ -39,7 +39,7 @@ export class ConstructionSample extends Group {
     backing.add(backingMesh);
 
     // 3 — Woven textile core.
-    const coreT = 0.0012 * X;
+    const coreT = 0.0014 * X;
     const coreGeo = new RoundedBoxGeometry(S, coreT, S, 2, coreT * 0.3);
     this.geos.push(coreGeo);
     const core = layer('core', coreT);
@@ -70,7 +70,7 @@ export class ConstructionSample extends Group {
     cond.add(new Mesh(condGeo, mats.conductor));
 
     // 1 — Photovoltaic cells under an ETFE glazing film.
-    const cellT = 0.00035 * X;
+    const cellT = 0.0004 * X;
     const glazeT = 0.0004 * X;
     const pv = layer('pv', cellT + glazeT);
     const cellSize = 0.0615;

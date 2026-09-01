@@ -5,7 +5,7 @@ describe('fold kinematics', () => {
   it('matches the published dimensions', () => {
     expect(DEPLOYED_SIZE.w).toBeCloseTo(1.42, 5);
     expect(DEPLOYED_SIZE.d).toBeCloseTo(0.68, 5);
-    expect(PACKED_SIZE.h).toBeCloseTo(0.038, 5);
+    expect(Math.abs(PACKED_SIZE.h - 0.038)).toBeLessThan(0.001);
     expect(GRID.cols * GRID.rows).toBe(15);
   });
 

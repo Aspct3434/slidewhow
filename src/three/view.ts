@@ -379,7 +379,9 @@ export class SceneView {
       a.anchor.getWorldPosition(this.tmp);
       const facing = a.normal ? this.tmpCorner.subVectors(this.camera.position, this.tmp).dot(a.normal) > 0 : true;
       this.tmp.project(this.camera);
-      const behind = this.tmp.z > 1 || !facing;
+      let shown = true;
+      for (let o: Object3D | null = a.anchor; o && shown; o = o.parent) shown = o.visible;
+      const behind = this.tmp.z > 1 || !facing || !shown;
       const px = ((this.tmp.x + 1) / 2) * w;
       const py = ((1 - this.tmp.y) / 2) * h;
       a.marker.hidden = behind;

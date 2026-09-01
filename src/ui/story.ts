@@ -37,7 +37,7 @@ const CHAPTERS: Chapter[] = [
   {
     id: 'surface',
     label: 'Deployed · 15 panels, 180 cells',
-    value: '1420 × 680 mm · 2 mm',
+    value: '1420 × 680 mm · 2.5 mm',
     state: {
       deploy: 1,
       camera: { yaw: 14, pitch: 56, padding: 1.08 },
@@ -52,7 +52,7 @@ const CHAPTERS: Chapter[] = [
     value: 'USB-C PD 140 W · XT60 180 W',
     state: {
       deploy: 1,
-      camera: { yaw: -76, pitch: 9, target: 'module', distance: 0.4, fov: 30 },
+      camera: { yaw: -76, pitch: 12, target: 'module', distance: 0.36, fov: 30 },
       props: { ghost: false, notebook: false, dims: 'none', grid: false },
       light: 'technical',
       energy: { load: 0.6, usbc: true, xt60: true, over: false },
@@ -64,7 +64,7 @@ const CHAPTERS: Chapter[] = [
     value: 'IP67 · ripstop core',
     state: {
       deploy: 1,
-      camera: { yaw: 58, pitch: 26, target: 'cornerNE', distance: 0.36, fov: 30 },
+      camera: { yaw: 45, pitch: 28, target: 'cornerNE', distance: 0.45, fov: 30 },
       props: { ghost: false, notebook: false, dims: 'none', grid: false },
       light: 'dawn',
       energy: { load: 0, usbc: false, xt60: false, over: false },

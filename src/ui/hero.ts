@@ -40,7 +40,11 @@ export function initHero(): HeroController {
       view.cancelScript();
       if (animate && !prefersReducedMotion()) {
         const distance = Math.abs(view.current.deploy - t);
-        view.animateDeploy(t, 500 + distance * 1500);
+        const target = t;
+        view.animateDeploy(t, 500 + distance * 1500, () => {
+          range.value = String(Math.round(target * 100));
+          renderReadout(target);
+        });
       } else view.setDeploy(t);
     }
     if (!syncing) range.value = String(Math.round(t * 100));
@@ -83,25 +87,23 @@ export function initHero(): HeroController {
         idle: true,
         tilt: 3,
       });
-      // Mirror scripted / damped values back to the slider so the control always reflects the model.
+      // Mirror scripted playback back to the slider so the control always reflects the model.
+      const sync = (t: number): void => {
+        syncing = true;
+        range.value = String(Math.round(t * 100));
+        renderReadout(t);
+        syncing = false;
+      };
       view.onFrame = (v) => {
-        const t = v.current.deploy;
-        const p = Math.round(t * 100);
-        if (Number(range.value) !== p && (v.scripted || Math.abs(v.state.deploy - t) > 0.002)) {
-          syncing = true;
-          range.value = String(p);
-          renderReadout(t);
-          syncing = false;
-        }
+        if (v.scripted && Number(range.value) !== Math.round(v.current.deploy * 100)) sync(v.current.deploy);
       };
       // Intro: arrive packed, then open once so the transformation is understood before scrolling.
       if (prefersReducedMotion()) {
         view.setDeploy(1, true);
-        range.value = '100';
-        renderReadout(1);
+        sync(1);
       } else {
         setTimeout(() => {
-          if (view && !view.scripted && Number(range.value) === 0) view.animateDeploy(1, 3000, () => renderReadout(1));
+          if (view && !view.scripted && Number(range.value) === 0) view.animateDeploy(1, 3000, () => sync(1));
         }, 900);
       }
       // Hide the hint after the first orbit gesture.

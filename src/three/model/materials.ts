@@ -66,15 +66,15 @@ export function makeCellMap(): Texture {
   const size = 128;
   const { canvas, ctx } = makeCanvas(size);
   const grad = ctx.createLinearGradient(0, 0, size, size);
-  grad.addColorStop(0, '#0e1530');
-  grad.addColorStop(1, '#070b18');
+  grad.addColorStop(0, '#111a3a');
+  grad.addColorStop(1, '#080c1c');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = PALETTE.cellFinger;
-  for (let y = 4; y < size; y += 6) ctx.fillRect(3, y, size - 6, 1);
-  ctx.fillStyle = '#d9dde3';
-  ctx.fillRect(Math.round(size * 0.3), 2, 3, size - 4);
-  ctx.fillRect(Math.round(size * 0.7), 2, 3, size - 4);
+  ctx.fillStyle = 'rgba(190, 200, 214, 0.55)';
+  for (let y = 5; y < size; y += 8) ctx.fillRect(4, y, size - 8, 1);
+  ctx.fillStyle = '#cfd5dd';
+  ctx.fillRect(Math.round(size * 0.33), 2, 2, size - 4);
+  ctx.fillRect(Math.round(size * 0.66), 2, 2, size - 4);
   // Chamfered corners typical of mono cells.
   ctx.fillStyle = '#101010';
   const c = 10;
@@ -157,11 +157,11 @@ export function createMaterials(): MaterialSet {
   const cell = new MeshPhysicalMaterial({
     color: 0xffffff,
     map: cellMap,
-    roughness: 0.22,
-    metalness: 0.55,
-    clearcoat: 0.7,
-    clearcoatRoughness: 0.18,
-    envMapIntensity: 1.1,
+    roughness: 0.3,
+    metalness: 0.25,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.12,
+    envMapIntensity: 0.9,
   });
   const conductor = new MeshStandardMaterial({
     color: PALETTE.copper,

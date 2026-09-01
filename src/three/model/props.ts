@@ -10,10 +10,11 @@ import {
   LineDashedMaterial,
   LineSegments,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
+  ShaderMaterial,
   ShadowMaterial,
+  Vector2,
   Vector3,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -25,21 +26,15 @@ export type Theme = 'light' | 'dark';
  * below y = 0), a shadow catcher, and an optional 100 mm survey grid.
  */
 export class Ground extends Group {
-  private readonly fill: MeshBasicMaterial;
   private readonly shadow: ShadowMaterial;
-  private readonly gridMat: LineBasicMaterial;
-  private readonly grid: LineSegments;
+  private readonly gridMat: ShaderMaterial;
+  private readonly grid: Mesh;
   private readonly geometries: BufferGeometry[] = [];
 
   constructor() {
     super();
     const plane = new PlaneGeometry(12, 12);
     this.geometries.push(plane);
-    this.fill = new MeshBasicMaterial({ color: 0xf3f1eb, toneMapped: false });
-    const fillMesh = new Mesh(plane, this.fill);
-    fillMesh.rotation.x = -Math.PI / 2;
-    fillMesh.position.y = -0.0004;
-    this.add(fillMesh);
 
     this.shadow = new ShadowMaterial({ opacity: 0.32, transparent: true });
     const shadowMesh = new Mesh(plane, this.shadow);
@@ -47,37 +42,72 @@ export class Ground extends Group {
     shadowMesh.receiveShadow = true;
     this.add(shadowMesh);
 
-    const pts: number[] = [];
-    const half = 1.6;
-    const step = 0.1;
-    for (let i = -half; i <= half + 1e-6; i += step) {
-      pts.push(-half, 0, i, half, 0, i);
-      pts.push(i, 0, -half, i, 0, half);
-    }
-    const gridGeo = new BufferGeometry();
-    gridGeo.setAttribute('position', new Float32BufferAttribute(pts, 3));
+    // 100 mm survey grid with 500 mm majors, anti-aliased and fading out radially — no hard table edge.
+    const gridGeo = new PlaneGeometry(6, 6);
     this.geometries.push(gridGeo);
-    this.gridMat = new LineBasicMaterial({ color: 0x17181a, transparent: true, opacity: 0.1 });
-    this.grid = new LineSegments(gridGeo, this.gridMat);
-    this.grid.position.y = 0.0002;
+    this.gridMat = new ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uColor: { value: new Color(0x17181a) },
+        uOpacity: { value: 0.16 },
+        uRadius: { value: 1.6 },
+        uCenter: { value: new Vector2(0, 0) },
+      },
+      vertexShader: /* glsl */ `
+        varying vec2 vWorld;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorld = wp.xz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }`,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        uniform float uRadius;
+        uniform vec2 uCenter;
+        varying vec2 vWorld;
+        float gridLine(vec2 p, float pitch) {
+          vec2 g = abs(fract(p / pitch - 0.5) - 0.5) / fwidth(p / pitch);
+          return 1.0 - min(min(g.x, g.y), 1.0);
+        }
+        void main() {
+          float minor = gridLine(vWorld, 0.1) * 0.55;
+          float major = gridLine(vWorld, 0.5);
+          float line = max(minor, major);
+          float d = length(vWorld - uCenter) / uRadius;
+          float fade = 1.0 - smoothstep(0.35, 1.0, d);
+          float a = line * fade * uOpacity;
+          if (a < 0.002) discard;
+          gl_FragColor = vec4(uColor, a);
+        }`,
+    });
+    this.grid = new Mesh(gridGeo, this.gridMat);
+    this.grid.rotation.x = -Math.PI / 2;
+    this.grid.position.y = 0.0003;
     this.grid.visible = false;
+    this.grid.renderOrder = -2;
     this.add(this.grid);
   }
 
-  setBackground(hex: string, theme: Theme): void {
-    this.fill.color.set(hex);
+  setBackground(theme: Theme): void {
     this.shadow.opacity = theme === 'dark' ? 0.55 : 0.3;
-    this.gridMat.color.set(theme === 'dark' ? 0xf3f1eb : 0x17181a);
-    this.gridMat.opacity = theme === 'dark' ? 0.12 : 0.1;
+    (this.gridMat.uniforms.uColor!.value as Color).set(theme === 'dark' ? 0xf3f1eb : 0x17181a);
+    this.gridMat.uniforms.uOpacity!.value = theme === 'dark' ? 0.2 : 0.18;
   }
 
-  setGrid(visible: boolean): void {
+  setGrid(visible: boolean, center?: Vector3, radius?: number): void {
     this.grid.visible = visible;
+    if (center) {
+      (this.gridMat.uniforms.uCenter!.value as Vector2).set(center.x, center.z);
+      this.grid.position.x = center.x;
+      this.grid.position.z = center.z;
+    }
+    if (radius !== undefined) this.gridMat.uniforms.uRadius!.value = Math.max(0.9, radius * 2.2);
   }
 
   dispose(): void {
     this.geometries.forEach((g) => g.dispose());
-    this.fill.dispose();
     this.shadow.dispose();
     this.gridMat.dispose();
   }

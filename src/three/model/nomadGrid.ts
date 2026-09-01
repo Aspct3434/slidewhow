@@ -14,7 +14,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { MaterialSet } from './materials';
 import { ConnectorModule, type EnergyState } from './connector';
-import { GRID, accordionSide, hingeOpen, clamp01 } from './fold';
+import { GRID, accordionSide, clamp01, hingeOpen } from './fold';
 
 type Axis = 'x' | 'z';
 
@@ -243,11 +243,11 @@ export class NomadGridModel extends Group {
       node.add(bSeam);
     }
 
-    // Output module on the underside of the west-edge centre panel (outer face when packed).
+    // Output module wraps the west edge of the west-edge centre panel (outer face when packed).
     const host = this.panels.find((p) => p.col === -2 && p.row === 0);
     if (!host) throw new Error('host panel missing');
     this.connector = new ConnectorModule(mats);
-    this.connector.position.set(-SW / 2 + 0.05, -SLAB_T / 2, 0);
+    this.connector.position.set(-SW / 2, -SLAB_T / 2, 0);
     host.group.add(this.connector);
     this.anchors.usbc = this.connector.anchors.usbc;
     this.anchors.xt60 = this.connector.anchors.xt60;
@@ -325,9 +325,7 @@ export class NomadGridModel extends Group {
     this.body.position.y = 0;
     this.body.updateMatrixWorld(true);
     this.bounds.setFromObject(this.body);
-    // Keep the textile on the ground; the module may sink into the (opaque) ground plane when deployed.
-    const moduleAllowance = v > 0.9 ? GRID.moduleHeight * 0.75 : 0;
-    this.body.position.y = -this.bounds.min.y - moduleAllowance;
+    this.body.position.y = -this.bounds.min.y;
     this.body.updateMatrixWorld(true);
   }
 

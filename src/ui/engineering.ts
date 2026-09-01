@@ -7,8 +7,8 @@ type Mode = 'layers' | 'dims' | 'module';
 type DimsState = 'packed' | 'deployed';
 
 const DIMS_TEXT: Record<DimsState, { w: string; d: string; h: string }> = {
-  packed: { w: '280 mm', d: '220 mm', h: '38 mm · 15 layers + module' },
-  deployed: { w: '1420 mm', d: '680 mm', h: '2 mm laminate · 10 mm at module' },
+  packed: { w: '280 mm', d: '220 mm', h: '38 mm · 15 layers' },
+  deployed: { w: '1420 mm', d: '680 mm', h: '2.5 mm laminate · 10 mm output bar' },
 };
 
 /**
@@ -92,7 +92,7 @@ export function initEngineering(): { attach(engine: Engine): void } {
   };
 
   const applyMode = (): void => {
-    note.textContent = mode === 'layers' ? 'Section coupon · thickness ×3' : mode === 'dims' ? `${dimsState} · dimension lines in mm` : 'Output module · 72 × 46 × 8 mm';
+    note.textContent = mode === 'layers' ? 'Section coupon · thickness ×3' : mode === 'dims' ? `${dimsState} · dimension lines in mm` : 'Output module · 72 × 22 × 10 mm';
     if (!view || !engineRef) return;
     view.setState(stateFor(mode));
     unmount?.();

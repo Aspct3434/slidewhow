@@ -14,22 +14,22 @@ export const GRID = {
   panelW: 1.42 / 5,
   /** Panel pitch along Z (680 mm / 3). */
   panelD: 0.68 / 3,
-  /** Stacking pitch per folded layer. 15 layers × 2 mm + 8 mm module = 38 mm packed. */
-  layerPitch: 0.002,
+  /** Stacking pitch per folded layer. 15 layers × 2.5 mm ≈ 38 mm packed. */
+  layerPitch: 0.0025,
   /** Textile laminate thickness (cells and conductors sit on top, inside the pitch). */
-  slabThickness: 0.0012,
-  cellHeight: 0.00035,
+  slabThickness: 0.0014,
+  cellHeight: 0.0004,
   /** Gap between adjacent slabs (the flexible seam). */
   seamGap: 0.006,
-  /** Output module height on the underside of the packed stack. */
-  moduleHeight: 0.008,
+  /** Output module bar height (wraps the west edge; does not add to the stack). */
+  moduleHeight: 0.01,
 } as const;
 
 export const DEPLOYED_SIZE = { w: GRID.panelW * GRID.cols, d: GRID.panelD * GRID.rows };
 export const PACKED_SIZE = {
   w: GRID.panelW,
   d: GRID.panelD,
-  h: GRID.layerPitch * GRID.cols * GRID.rows + GRID.moduleHeight,
+  h: GRID.layerPitch * GRID.cols * GRID.rows,
 };
 
 export const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);

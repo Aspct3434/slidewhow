@@ -1,12 +1,8 @@
 import {
   ACESFilmicToneMapping,
   Box3,
-  CanvasTexture,
-  CircleGeometry,
-  Mesh,
-  MeshBasicMaterial,
   Object3D,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PMREMGenerator,
   Scene,
   SRGBColorSpace,
@@ -44,9 +40,6 @@ export class Engine {
   readonly views: SceneView[] = [];
   readonly mats: MaterialSet;
   readonly canvas: HTMLCanvasElement;
-  private readonly pool: Mesh;
-  private readonly poolMat: MeshBasicMaterial;
-  private readonly poolTex: CanvasTexture;
   private dirty = true;
   private raf = 0;
   private lastTime = 0;
@@ -80,7 +73,7 @@ export class Engine {
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = PCFSoftShadowMap;
+    renderer.shadowMap.type = PCFShadowMap;
     renderer.autoClear = false;
     renderer.setClearColor(0x000000, 0);
     this.renderer = renderer;
@@ -103,26 +96,7 @@ export class Engine {
     Object.values(this.dims).forEach((d) => (d.visible = false));
     this.lights = new LightRig(this.scene);
 
-    // Soft pool of page colour under the subject: hides geometry below y = 0 and blends into the section.
-    const c = document.createElement('canvas');
-    c.width = c.height = 128;
-    const ctx = c.getContext('2d');
-    if (ctx) {
-      const g = ctx.createRadialGradient(64, 64, 20, 64, 64, 64);
-      g.addColorStop(0, '#fff');
-      g.addColorStop(0.55, '#fff');
-      g.addColorStop(1, '#000');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 128, 128);
-    }
-    this.poolTex = new CanvasTexture(c);
-    this.poolMat = new MeshBasicMaterial({ color: 0xf3f1eb, alphaMap: this.poolTex, transparent: true, toneMapped: false, depthWrite: false });
-    this.pool = new Mesh(new CircleGeometry(1, 48), this.poolMat);
-    this.pool.rotation.x = -Math.PI / 2;
-    this.pool.position.y = -0.0006;
-    this.pool.renderOrder = -1;
-
-    this.scene.add(this.model, this.sample, this.ground, this.pool, this.ghost, this.notebook, this.dims.w, this.dims.d, this.dims.h);
+    this.scene.add(this.model, this.sample, this.ground, this.ghost, this.notebook, this.dims.w, this.dims.d, this.dims.h);
 
     document.body.prepend(canvas);
     this.resize();
@@ -222,7 +196,8 @@ export class Engine {
   private readonly frame = (now: number): void => {
     if (!this.running) return;
     const t0 = performance.now();
-    const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
+    // Clamp so a background tab or a very slow frame never produces a visual jump.
+    const dt = Math.min(0.1, Math.max(0.001, (now - this.lastTime) / 1000));
     this.lastTime = now;
     const anyVisible = this.views.some((v) => v.visible);
     if (!anyVisible) {
@@ -292,14 +267,12 @@ export class Engine {
       this.notebook.visible = s.props.notebook && productVisible;
       if (this.ghost.visible) this.ghost.position.set(0, 0.0175, -0.45);
       if (this.notebook.visible) this.notebook.position.set(0.33, 0, 0.03);
-      this.ground.setGrid(s.props.grid);
       this.updateDims(s.props.dims === 'auto' && productVisible);
 
       const theme = (view.el.dataset.theme as Theme | undefined) ?? 'light';
       const bg = view.el.dataset.bg ?? '#f3f1eb';
       if (bg !== this.lastBg) {
-        this.ground.setBackground(bg, theme);
-        this.poolMat.color.set(bg);
+        this.ground.setBackground(theme);
         this.ghost.setColor(theme === 'dark' ? 0xf3f1eb : 0x17181a);
         Object.values(this.dims).forEach((d) => d.setColor(theme === 'dark' ? 0xf3f1eb : 0x17181a));
         this.lastBg = bg;
@@ -311,9 +284,7 @@ export class Engine {
       this.bounds.getCenter(this.tmpV);
       const radius = this.bounds.getSize(this.tmpSize).length() / 2;
       this.lights.aim(this.tmpV, radius);
-      this.pool.position.x = this.tmpV.x;
-      this.pool.position.z = this.tmpV.z;
-      this.pool.scale.setScalar(Math.max(0.42, radius * 1.7));
+      this.ground.setGrid(s.props.grid, this.tmpV, radius);
       this.scene.environmentIntensity = view.lights.cur.env;
       const y = H - rect.bottom;
       r.setViewport(rect.left, y, rect.width, rect.height);
@@ -327,9 +298,11 @@ export class Engine {
 
   private updateDims(visible: boolean): void {
     const d = this.dims;
-    d.w.visible = d.d.visible = d.h.visible = visible;
-    if (!visible) return;
+    d.w.visible = d.d.visible = visible;
     const b = this.bounds;
+    // A height line on a 2.5 mm sheet is noise; only draw it while the stack is meaningfully thick.
+    d.h.visible = visible && b.max.y - b.min.y > 0.02;
+    if (!visible) return;
     const off = 0.06;
     d.w.set(new Vector3(b.min.x, 0, b.max.z), new Vector3(b.max.x, 0, b.max.z), new Vector3(0, 0, off));
     d.d.set(new Vector3(b.max.x, 0, b.min.z), new Vector3(b.max.x, 0, b.max.z), new Vector3(off, 0, 0));
@@ -352,9 +325,6 @@ export class Engine {
     this.ghost.dispose();
     this.notebook.dispose();
     Object.values(this.dims).forEach((d) => d.dispose());
-    this.pool.geometry.dispose();
-    this.poolMat.dispose();
-    this.poolTex.dispose();
     this.mats.dispose();
     this.scene.environment?.dispose();
     this.renderer.dispose();
