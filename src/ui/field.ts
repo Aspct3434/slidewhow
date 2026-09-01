@@ -17,7 +17,7 @@ const SCENARIOS: Scenario[] = [
     hudState: 'Deployed flat · XT60 + USB-C · 75 % load',
     state: {
       deploy: 1,
-      camera: { yaw: 26, pitch: 18, padding: 1.1, offset: [0, -0.04] },
+      camera: { yaw: 32, pitch: 14, padding: 1.08, offset: [0, -0.05] },
       light: 'dawn',
       props: { grid: true, dims: 'none', ghost: false, notebook: false },
       energy: { load: 0.75, usbc: true, xt60: true, over: false },

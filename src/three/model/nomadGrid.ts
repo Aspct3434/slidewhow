@@ -169,8 +169,10 @@ export class NomadGridModel extends Group {
     this.body.add(root);
     colNodes.set(0, root);
 
-    const stripTop = 2.5 * L; // three gate-folded layers above the centre panel plane
-    const stripBottom = -0.5 * L;
+    // The two outer rows fold *under* the centre row, so a half-open strip is a usable, cells-up
+    // charging surface. Strip layers: 0 (centre row), −1 (north row), −2 (south row).
+    const stripTop = 0.5 * L;
+    const stripBottom = -2.5 * L;
 
     for (const dir of [1, -1] as const) {
       let parent = root;
@@ -197,20 +199,20 @@ export class NomadGridModel extends Group {
       }
     }
 
-    // Rows inside each column: middle panel fixed, +Z (top) folds over first layer, −Z folds over second.
+    // Rows inside each column: middle panel fixed, +Z (north) folds under to layer −1, −Z (south) to layer −2.
     for (const [col, node] of colNodes) {
       this.addPanel(node, col, 0);
-      // Top row (+Z): pivot on top face at +Z edge, lands on layer 1.
+      // North row (+Z): pivot on the underside at the +Z edge, lands on layer −1.
       const tPivot = new Group();
-      tPivot.position.set(0, L / 2, D / 2);
+      tPivot.position.set(0, -L / 2, D / 2);
       node.add(tPivot);
       const tChild = new Group();
-      tChild.position.set(0, -L / 2, D / 2);
+      tChild.position.set(0, L / 2, D / 2);
       tPivot.add(tChild);
       this.hinges.push({
         pivot: tPivot,
         axis: 'x',
-        sign: hingeSign('x', new Vector3(0, -L / 2, D), true),
+        sign: hingeSign('x', new Vector3(0, L / 2, D), false),
         phase: 'rows',
         order: 1,
         window: { start: 0.45, end: 1 },
@@ -221,17 +223,17 @@ export class NomadGridModel extends Group {
       tSeam.position.set(0, 0, D / 2);
       node.add(tSeam);
 
-      // Bottom row (−Z): pivot at one full layer pitch so it lands on layer 2 (a 180° flip lands at 2 × pivot height).
+      // South row (−Z): pivot one full layer pitch below so the 180° flip lands on layer −2 (2 × pivot depth).
       const bPivot = new Group();
-      bPivot.position.set(0, L, -D / 2);
+      bPivot.position.set(0, -L, -D / 2);
       node.add(bPivot);
       const bChild = new Group();
-      bChild.position.set(0, -L, -D / 2);
+      bChild.position.set(0, L, -D / 2);
       bPivot.add(bChild);
       this.hinges.push({
         pivot: bPivot,
         axis: 'x',
-        sign: hingeSign('x', new Vector3(0, -L, -D), true),
+        sign: hingeSign('x', new Vector3(0, L, -D), false),
         phase: 'rows',
         order: 0,
         window: { start: 0, end: 0.55 },

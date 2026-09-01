@@ -271,6 +271,10 @@
               </p>
             </li>
           </ol>
+          <div class="story__nav" data-story-nav>
+            <button class="button button--small" type="button" data-story-step="-1">Previous</button>
+            <button class="button button--small" type="button" data-story-step="1">Next chapter</button>
+          </div>
         </div>
       </section>
 
@@ -362,6 +366,13 @@
               </details>
             </div>
           </div>
+
+          <!-- Narrow layouts: compact mirror of the verdict that stays in view while devices are adjusted. -->
+          <p class="planner__ticker" data-ticker data-verdict="empty" aria-hidden="true">
+            <span class="planner__ticker-verdict" data-ticker-verdict>No devices</span>
+            <span><b data-ticker-load>0</b>% of 180 W</span>
+            <span><b data-ticker-demand>0</b> / <b data-ticker-harvest>0</b> Wh</span>
+          </p>
         </div>
       </section>
 
@@ -369,7 +380,7 @@
       <section class="engineering" id="engineering" aria-labelledby="eng-title">
         <header class="section-head">
           <p class="eyebrow"><span class="eyebrow__index">NG-04</span> Engineering</p>
-          <h2 class="section-title" id="eng-title">Four layers, two millimetres, one module.</h2>
+          <h2 class="section-title" id="eng-title">Four layers, 2.5 millimetres, one module.</h2>
         </header>
 
         <div class="eng__layout">

@@ -48,7 +48,7 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: 'power',
-    label: 'Output module · west edge, underside',
+    label: 'Output module · west edge',
     value: 'USB-C PD 140 W · XT60 180 W',
     state: {
       deploy: 1,
@@ -64,7 +64,7 @@ const CHAPTERS: Chapter[] = [
     value: 'IP67 · ripstop core',
     state: {
       deploy: 1,
-      camera: { yaw: 45, pitch: 28, target: 'cornerNE', distance: 0.45, fov: 30 },
+      camera: { yaw: 45, pitch: 24, target: 'cornerNE', distance: 0.42, fov: 30, offset: [-0.18, -0.22] },
       props: { ghost: false, notebook: false, dims: 'none', grid: false },
       light: 'dawn',
       energy: { load: 0, usbc: false, xt60: false, over: false },
@@ -78,6 +78,9 @@ export function initStory(): { attach(engine: Engine): void } {
   const dots = document.querySelector<HTMLElement>('[data-story-dots]')!;
   const label = document.querySelector<HTMLElement>('[data-story-label]')!;
   const value = document.querySelector<HTMLElement>('[data-story-value]')!;
+  const stepButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-story-step]')];
+  // Wide layout: chapters scroll past a sticky viewer. Narrow layout: one chapter at a time, stepped.
+  const wide = matchMedia('(min-width: 1024px)');
   let view: SceneView | null = null;
   let active = -1;
 
@@ -91,10 +94,23 @@ export function initStory(): { attach(engine: Engine): void } {
       if (i === index) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
     });
+    stepButtons.forEach((b) => {
+      const next = index + Number(b.dataset.storyStep);
+      b.disabled = next < 0 || next >= CHAPTERS.length;
+    });
     label.textContent = chapter.label;
     value.textContent = chapter.value;
     view?.setState(chapter.state);
   };
+
+  const goTo = (index: number): void => {
+    const i = Math.max(0, Math.min(CHAPTERS.length - 1, index));
+    setActive(i);
+    if (wide.matches) chapterEls[i]?.scrollIntoView({ block: 'center', behavior: 'auto' });
+    else sceneEl.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+  };
+
+  stepButtons.forEach((b) => b.addEventListener('click', () => goTo(active + Number(b.dataset.storyStep))));
 
   CHAPTERS.forEach((c, i) => {
     const li = document.createElement('li');
@@ -102,10 +118,7 @@ export function initStory(): { attach(engine: Engine): void } {
     b.type = 'button';
     b.textContent = String(i + 1).padStart(2, '0');
     b.setAttribute('aria-label', `Chapter ${i + 1}: ${c.label}`);
-    b.addEventListener('click', () => {
-      chapterEls[i]?.scrollIntoView({ block: 'center', behavior: 'auto' });
-      setActive(i);
-    });
+    b.addEventListener('click', () => goTo(i));
     li.appendChild(b);
     dots.appendChild(li);
   });

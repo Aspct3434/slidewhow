@@ -70,6 +70,9 @@ export interface Annotation {
   normal?: Vector3;
 }
 
+/** How long the hero keeps its idle sway alive after the last interaction or state change. */
+const IDLE_SWAY_MS = 18000;
+
 const DEFAULT_STATE: ViewState = {
   deploy: 1,
   explode: 0,
@@ -118,6 +121,7 @@ export class SceneView {
 
   private readonly orbit: OrbitLimits | false;
   private readonly idle: boolean;
+  private idleUntil = 0;
   private readonly tiltAmp: number;
   private orbitOffset = { yaw: 0, pitch: 0 };
   private orbitTarget = { yaw: 0, pitch: 0 };
@@ -155,7 +159,11 @@ export class SceneView {
     this.orbit = opts.orbit ?? false;
     this.idle = opts.idle ?? false;
     this.tiltAmp = opts.tilt ?? 0;
-    this.requestRender = requestRender;
+    // Any view-level change (state, input, script) also re-arms the idle sway window.
+    this.requestRender = () => {
+      this.idleUntil = performance.now() + IDLE_SWAY_MS;
+      requestRender();
+    };
     this.onUserOrbit = onUserOrbit;
     if (this.orbit) this.bindInput();
   }
@@ -281,7 +289,8 @@ export class SceneView {
 
     let idleYaw = 0;
     let idlePitch = 0;
-    if (this.idle && !reduced && !this.dragging) {
+    // Idle sway is time-boxed so a settled hero stops rendering instead of looping forever.
+    if (this.idle && !reduced && !this.dragging && now < this.idleUntil) {
       idleYaw = Math.sin(now * 0.00022) * 3.5;
       idlePitch = Math.sin(now * 0.00017 + 1.3) * 1.2;
       moving = true;

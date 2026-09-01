@@ -20,7 +20,7 @@ export const LIGHT_PRESETS = {
     key: { pos: [2.8, 0.9, 1.2], color: 0xffc27a, intensity: 3.6 },
     fill: { pos: [-2, 1.6, -1.2], color: 0x8fa7d6, intensity: 0.6 },
     hemi: { sky: 0xffe0c2, ground: 0x2a2320, intensity: 0.55 },
-    env: 0.8,
+    env: 0.55,
   },
   /** Cold, high-altitude sky: hard bluish key straight overhead. */
   alpine: {

@@ -36,6 +36,11 @@ export function initPlanner(): { attach(engine: Engine): void } {
     notes: q('[data-notes]'),
     portUsbc: q('[data-port="usbc"]'),
     portXt60: q('[data-port="xt60"]'),
+    ticker: q('[data-ticker]'),
+    tickerVerdict: q('[data-ticker-verdict]'),
+    tickerLoad: q('[data-ticker-load]'),
+    tickerDemand: q('[data-ticker-demand]'),
+    tickerHarvest: q('[data-ticker-harvest]'),
   };
 
   // Device rows with quantity + sessions steppers.
@@ -149,6 +154,12 @@ export function initPlanner(): { attach(engine: Engine): void } {
     setPort(els.portUsbc, result.usbcW, result.usbcW > PANEL.usbcMaxW);
     setPort(els.portXt60, result.xt60W, result.xt60W > PANEL.xt60MaxW);
 
+    els.ticker.dataset.verdict = result.verdict;
+    els.tickerVerdict.textContent = VERDICT_LABEL[result.verdict];
+    els.tickerLoad.textContent = String(loadPct);
+    els.tickerDemand.textContent = String(result.demandWh);
+    els.tickerHarvest.textContent = String(result.harvestWh);
+
     view?.setEnergy({
       load: result.loadRatio,
       usbc: result.usesUsbc,
@@ -171,7 +182,7 @@ export function initPlanner(): { attach(engine: Engine): void } {
         label: 'planner',
         state: {
           deploy: 1,
-          camera: { yaw: -62, pitch: 14, target: 'module', distance: 0.7, fov: 30, offset: [0.12, 0.04] },
+          camera: { yaw: -54, pitch: 34, padding: 1.04, fov: 30 },
           light: 'technical',
           props: { grid: false, dims: 'none' },
         },
