@@ -1,27 +1,688 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interactive Slideshow</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <div class="slideshow-container" id="slideshow">
-    <div class="slide active" data-description="A calm mountain lake at sunrise.">
-      <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&h=400&q=80" alt="Mountain Lake" />
-    </div>
-    <div class="slide" data-description="Night lights of a modern city skyline.">
-      <img src="https://images.unsplash.com/photo-1497493292307-31c376b6e479?auto=format&fit=crop&w=800&h=400&q=80" alt="City Skyline" />
-    </div>
-    <div class="slide" data-description="Footpath through a tranquil green forest.">
-      <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&h=400&q=80" alt="Forest Path" />
-    </div>
-    <a class="prev">&#10094;</a>
-    <a class="next">&#10095;</a>
-  </div>
-  <div id="description" class="description"></div>
-  <div class="dots" id="dots"></div>
-  <script src="script.js"></script>
-</body>
+<!doctype html>
+<html lang="en" data-gl="loading">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NOMAD GRID — Power that packs flat. 180 W solar fabric that folds to notebook size.</title>
+    <meta
+      name="description"
+      content="NOMAD GRID is an ultralight 180 W solar fabric for photographers, filmmakers and field researchers. Folds to 280 × 220 × 38 mm, deploys to 1420 × 680 mm. USB-C PD 140 W and XT60 out. Reserve early access for $749."
+    />
+    <meta name="theme-color" content="#f3f1eb" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="NOMAD GRID — Power that packs flat." />
+    <meta property="og:description" content="An ultralight 180 W solar fabric that folds to the size of a field notebook." />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- Technical drawing used as the loading state and the no-WebGL fallback for every 3D region. -->
+    <svg class="defs" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="cellgrid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <rect x="3" y="3" width="34" height="34" rx="1" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.7" />
+          <path d="M8 12h24M8 20h24M8 28h24" stroke="currentColor" stroke-width="0.4" opacity="0.5" />
+        </pattern>
+        <symbol id="drawing-deployed" viewBox="0 0 800 460">
+          <g fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="60" y="70" width="680" height="326" rx="4" />
+            <rect x="72" y="82" width="656" height="302" fill="url(#cellgrid)" stroke-width="0.8" />
+            <path d="M196 70v326M332 70v326M468 70v326M604 70v326M60 178h680M60 288h680" stroke-dasharray="3 4" />
+          </g>
+          <g fill="none" stroke="currentColor" stroke-width="0.9">
+            <path d="M60 424h680M60 416v16M740 416v16M400 420v8" />
+            <path d="M768 70v326M760 70h16M760 396h16M764 233h8" />
+          </g>
+          <g class="drawing__text">
+            <text x="400" y="446" text-anchor="middle">1420 mm</text>
+            <text x="788" y="236" transform="rotate(-90 788 236)" text-anchor="middle">680 mm</text>
+            <text x="60" y="52">NOMAD GRID · PLAN VIEW · 5 × 3 SEGMENTS</text>
+            <text x="740" y="52" text-anchor="end">180 W · 1.2 kg</text>
+          </g>
+          <g fill="none" stroke="currentColor">
+            <rect x="60" y="222" width="40" height="22" rx="2" stroke-width="1.4" />
+            <path d="M52 222v22M48 226h4M48 240h4" stroke-width="1" />
+          </g>
+          <text class="drawing__text" x="106" y="238">OUT · USB-C PD 140 W · XT60</text>
+        </symbol>
+        <symbol id="drawing-packed" viewBox="0 0 800 460">
+          <g fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="250" y="150" width="300" height="110" rx="6" />
+            <path d="M250 165h300M250 180h300M250 195h300M250 210h300M250 225h300M250 240h300" stroke-width="0.6" opacity="0.7" />
+            <rect x="236" y="236" width="28" height="18" rx="2" stroke-width="1.2" />
+            <path d="M300 260v50h200v-50" stroke-dasharray="3 4" stroke-width="0.8" />
+          </g>
+          <g fill="none" stroke="currentColor" stroke-width="0.9">
+            <path d="M250 300h300M250 292v16M550 292v16" />
+            <path d="M580 150v110M572 150h16M572 260h16" />
+          </g>
+          <g class="drawing__text">
+            <text x="400" y="322" text-anchor="middle">280 mm</text>
+            <text x="606" y="209">38 mm · 15 layers</text>
+            <text x="60" y="52">NOMAD GRID · PACKED · SIDE ELEVATION</text>
+            <text x="740" y="52" text-anchor="end">280 × 220 × 38 mm</text>
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+
+    <header class="topbar" id="top">
+      <a class="brand" href="#top" aria-label="NOMAD GRID home">
+        <svg class="brand__mark" viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="1.5" y="6.5" width="25" height="15" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path d="M9.5 6.5v15M18.5 6.5v15" stroke="currentColor" stroke-width="1.5" />
+          <rect x="4" y="12" width="3" height="4" fill="var(--accent)" />
+        </svg>
+        <span class="brand__name">NOMAD GRID</span>
+      </a>
+      <nav class="topnav" aria-label="Sections">
+        <button class="topnav__toggle" type="button" aria-expanded="false" aria-controls="topnav-list">
+          <span class="topnav__toggle-label">Menu</span>
+          <span class="topnav__toggle-icon" aria-hidden="true"></span>
+        </button>
+        <ul class="topnav__list" id="topnav-list">
+          <li><a href="#story">Story</a></li>
+          <li><a href="#planner">Planner</a></li>
+          <li><a href="#engineering">Engineering</a></li>
+          <li><a href="#field">Field</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <a class="button button--primary topbar__cta" href="#reserve">
+        <span>Reserve early access</span>
+        <span class="button__meta">$749</span>
+      </a>
+    </header>
+
+    <main id="main">
+      <!-- 1 · HERO -->
+      <section class="hero" id="hero" aria-labelledby="hero-title">
+        <div class="hero__copy">
+          <p class="eyebrow"><span class="eyebrow__index">NG-01</span> Ultralight solar fabric · Early access</p>
+          <h1 class="hero__title" id="hero-title">Power that <em>packs flat.</em></h1>
+          <p class="hero__lede">
+            NOMAD GRID is a 180-watt solar surface that folds to the size of a field notebook. Fifteen articulated cell
+            panels on a woven core, one output module, no frame to carry.
+          </p>
+          <div class="hero__actions">
+            <a class="button button--primary" href="#reserve">
+              <span>Reserve early access</span>
+              <span class="button__meta">$749</span>
+            </a>
+            <a class="button button--ghost" href="#story">See how it unfolds</a>
+          </div>
+          <dl class="hero__meta">
+            <div><dt>Peak output</dt><dd>180 W</dd></div>
+            <div><dt>Weight</dt><dd>1.2 kg</dd></div>
+            <div><dt>Packed</dt><dd>280 × 220 × 38 mm</dd></div>
+            <div><dt>Rating</dt><dd>IP67</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero__stage">
+          <div
+            class="scene scene--hero"
+            id="scene-hero"
+            data-scene="hero"
+            data-bg="#f3f1eb"
+            data-theme="light"
+            tabindex="0"
+            role="group"
+            aria-roledescription="3D viewer"
+            aria-label="Interactive 3D model of NOMAD GRID. Drag to orbit, or use the arrow keys. Home resets the view."
+          >
+            <figure class="scene__fallback" aria-hidden="true">
+              <svg class="drawing" viewBox="0 0 800 460"><use href="#drawing-deployed" /></svg>
+              <figcaption class="scene__status"><span class="scene__status-dot"></span><span data-gl-status>Initialising 3D</span></figcaption>
+            </figure>
+            <div class="scene__overlay">
+              <p class="hint hint--drag" data-hint>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+                Drag to orbit · Slide to deploy
+              </p>
+              <div class="readout readout--hero">
+                <span class="readout__label">Footprint</span>
+                <span class="readout__value" data-footprint>280 × 220 mm</span>
+              </div>
+            </div>
+          </div>
+
+          <form class="deploy" data-deploy aria-labelledby="deploy-label" onsubmit="return false">
+            <div class="deploy__head">
+              <label class="deploy__label" id="deploy-label" for="deploy-range">Deployment</label>
+              <output class="deploy__state" for="deploy-range" aria-live="polite">
+                <span data-deploy-pct>0</span>% · <span data-deploy-stage>Packed</span>
+              </output>
+            </div>
+            <input
+              class="range"
+              id="deploy-range"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+              aria-valuetext="0 percent, packed"
+              data-deploy-range
+            />
+            <div class="deploy__ticks" aria-hidden="true">
+              <span>Packed</span><span>Strip</span><span>Deployed</span>
+            </div>
+            <div class="deploy__buttons">
+              <button class="button button--small" type="button" data-deploy-to="0">Pack</button>
+              <button class="button button--small" type="button" data-deploy-to="0.5">Half</button>
+              <button class="button button--small" type="button" data-deploy-to="1">Deploy</button>
+              <button class="button button--small button--icon" type="button" data-replay aria-label="Replay deployment">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+                <span>Replay</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <ol class="hero__index" aria-label="Page index">
+          <li><a href="#story"><span>01</span> Story</a></li>
+          <li><a href="#planner"><span>02</span> Energy planner</a></li>
+          <li><a href="#engineering"><span>03</span> Engineering</a></li>
+          <li><a href="#field"><span>04</span> Field</a></li>
+          <li><a href="#reserve"><span>05</span> Reserve</a></li>
+        </ol>
+      </section>
+
+      <!-- 2 · STORY -->
+      <section class="story" id="story" aria-labelledby="story-title">
+        <header class="section-head">
+          <p class="eyebrow"><span class="eyebrow__index">NG-02</span> From pack to power surface</p>
+          <h2 class="section-title" id="story-title">Most field power is a rigid pane of glass. This one is a fold of fabric.</h2>
+        </header>
+
+        <div class="story__layout">
+          <div class="story__stage">
+            <div
+              class="scene scene--story"
+              id="scene-story"
+              data-scene="story"
+              data-bg="#f3f1eb"
+              data-theme="light"
+              tabindex="0"
+              role="group"
+              aria-roledescription="3D viewer"
+              aria-label="NOMAD GRID story viewer. The model changes as you read each chapter. Drag or use arrow keys to orbit."
+            >
+              <figure class="scene__fallback" aria-hidden="true">
+                <svg class="drawing" viewBox="0 0 800 460"><use href="#drawing-packed" /></svg>
+                <figcaption class="scene__status"><span class="scene__status-dot"></span><span data-gl-status>Initialising 3D</span></figcaption>
+              </figure>
+              <div class="scene__overlay">
+                <div class="readout readout--story">
+                  <span class="readout__label" data-story-label>Packed</span>
+                  <span class="readout__value" data-story-value>280 × 220 × 38 mm</span>
+                </div>
+              </div>
+            </div>
+            <ol class="story__dots" aria-label="Chapters" data-story-dots></ol>
+          </div>
+
+          <ol class="chapters" data-chapters>
+            <li class="chapter" data-chapter="carry">
+              <p class="chapter__index">01 / The carry problem</p>
+              <h3>A 100 W rigid panel is a metre of glass and aluminium.</h3>
+              <p>
+                It never fits a pack, it cracks when a case is dropped, and crews end up leaving power behind or paying for it
+                in kilograms. The dashed outline is a conventional 100 W panel. The block beside the notebook is NOMAD GRID,
+                packed: 280 × 220 × 38 mm, 1.2 kg, 180 W.
+              </p>
+            </li>
+            <li class="chapter" data-chapter="unfold">
+              <p class="chapter__index">02 / Two folds, fifteen panels</p>
+              <h3>Five column strips open first. Then the three rows.</h3>
+              <p>
+                Every seam is a laminated textile hinge with no wires crossing it — the cell strings connect through printed
+                conductors in the core. The accordion opens with one pull; the rows gate-fold out to finish. Packing is the
+                reverse and takes about eight seconds.
+              </p>
+            </li>
+            <li class="chapter" data-chapter="surface">
+              <p class="chapter__index">03 / A power surface, not a panel</p>
+              <h3>1420 × 680 mm of cells, 2 mm thick.</h3>
+              <p>
+                Deployed, the fabric covers just under a square metre with 180 cells in 15 segmented panels. Because it lies
+                flat or drapes over a pack, a rock or a vehicle bonnet, there is nothing to prop, tension or guy down. The
+                perimeter binding takes the abuse; the cells stay flat.
+              </p>
+            </li>
+            <li class="chapter" data-chapter="power">
+              <p class="chapter__index">04 / Power in, power out</p>
+              <h3>Every string ends at one module on the west edge.</h3>
+              <p>
+                The output module sits on the underside of the edge panel, so it lands on the outside of the packed stack and
+                stays reachable in the field. USB-C Power Delivery to 140 W for laptops and cameras; XT60 for drone chargers,
+                V-mount packs and power stations. A status LED reports charge, limit and fault.
+              </p>
+            </li>
+            <li class="chapter" data-chapter="weather">
+              <p class="chapter__index">05 / Made for weather</p>
+              <h3>IP67, hemmed, and sewn to be abused.</h3>
+              <p>
+                The cells are laminated under an ETFE film, the textile core is ripstop, and the perimeter is a double-hemmed
+                binding with a stitched accent line so you can find the edge in the dark. Rain, dust and a dunk in a river
+                are fine. Folding along the seams is the design, not the failure mode.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 3 · ENERGY PLANNER -->
+      <section class="planner" id="planner" aria-labelledby="planner-title">
+        <header class="section-head section-head--dark">
+          <p class="eyebrow"><span class="eyebrow__index">NG-03</span> Field energy planner</p>
+          <h2 class="section-title" id="planner-title">Will one surface carry your kit through a day?</h2>
+          <p class="section-lede">
+            Pick what you charge, how many, and how often. The planner compares your demand with what 180 W harvests under the
+            sky you expect, and lights the output paths on the model.
+          </p>
+        </header>
+
+        <div class="planner__layout">
+          <form class="planner__form" data-planner-form onsubmit="return false">
+            <fieldset class="planner__devices">
+              <legend class="planner__legend">Devices</legend>
+              <ul class="devices" data-devices></ul>
+            </fieldset>
+            <fieldset class="planner__sky">
+              <legend class="planner__legend">Expected sky</legend>
+              <div class="segmented" role="radiogroup" aria-label="Expected sky" data-sky></div>
+              <p class="planner__note" data-sky-note></p>
+            </fieldset>
+          </form>
+
+          <div class="planner__stage">
+            <div
+              class="scene scene--planner"
+              id="scene-planner"
+              data-scene="planner"
+              data-bg="#141517"
+              data-theme="dark"
+              tabindex="0"
+              role="group"
+              aria-roledescription="3D viewer"
+              aria-label="NOMAD GRID output module view. Energy paths light up for the devices you select. Drag or use arrow keys to orbit."
+            >
+              <figure class="scene__fallback" aria-hidden="true">
+                <svg class="drawing" viewBox="0 0 800 460"><use href="#drawing-deployed" /></svg>
+                <figcaption class="scene__status"><span class="scene__status-dot"></span><span data-gl-status>Initialising 3D</span></figcaption>
+              </figure>
+              <div class="scene__overlay">
+                <div class="ports" data-ports>
+                  <div class="port" data-port="usbc">
+                    <span class="port__name">USB-C PD</span>
+                    <span class="port__value"><span data-port-w>0</span> W <span class="port__max">/ 140</span></span>
+                  </div>
+                  <div class="port" data-port="xt60">
+                    <span class="port__name">XT60</span>
+                    <span class="port__value"><span data-port-w>0</span> W <span class="port__max">/ 180</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="results" data-results aria-live="polite">
+              <div class="results__verdict" data-verdict="empty">
+                <span class="results__glyph" aria-hidden="true"></span>
+                <div>
+                  <p class="results__title" data-verdict-title>No devices selected</p>
+                  <p class="results__reason" data-verdict-reason>Add devices to see whether a day of sun covers them.</p>
+                </div>
+              </div>
+              <div class="meter" role="img" aria-label="Share of 180 W output in use" data-meter>
+                <div class="meter__head">
+                  <span>Output in use</span>
+                  <span><strong data-load-pct>0</strong>% of 180 W · <span data-load-w>0</span> W</span>
+                </div>
+                <div class="meter__track"><div class="meter__fill" data-load-fill></div><div class="meter__limit"></div></div>
+              </div>
+              <dl class="results__grid">
+                <div><dt>Daily demand</dt><dd><span data-demand>0</span> Wh</dd></div>
+                <div><dt>Daily harvest</dt><dd><span data-harvest>0</span> Wh</dd></div>
+                <div><dt>Harvest used</dt><dd><span data-energy-pct>0</span>%</dd></div>
+                <div><dt>Time to replenish</dt><dd><span data-hours>0</span> h rated sun</dd></div>
+              </dl>
+              <ul class="results__notes" data-notes></ul>
+              <details class="assumptions">
+                <summary>Assumptions</summary>
+                <ul>
+                  <li>Harvest = 180 W × peak-sun hours × 0.80 field derating (angle, heat, soiling, MPPT).</li>
+                  <li>Demand includes an 88 % charger round-trip efficiency.</li>
+                  <li>One unit of each selected device type charges at the same time; extra units queue.</li>
+                  <li>USB-C PD delivers up to 140 W on one port; XT60 can take the full 180 W.</li>
+                  <li>Figures are planning estimates, not guarantees.</li>
+                </ul>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 · ENGINEERING -->
+      <section class="engineering" id="engineering" aria-labelledby="eng-title">
+        <header class="section-head">
+          <p class="eyebrow"><span class="eyebrow__index">NG-04</span> Engineering</p>
+          <h2 class="section-title" id="eng-title">Four layers, two millimetres, one module.</h2>
+        </header>
+
+        <div class="eng__layout">
+          <div class="eng__controls">
+            <div class="tabs" role="tablist" aria-label="Engineering views" data-eng-tabs>
+              <button class="tab" role="tab" id="tab-layers" aria-selected="true" aria-controls="panel-layers" data-eng-tab="layers">
+                <span class="tab__index">A</span> Layer stack
+              </button>
+              <button class="tab" role="tab" id="tab-dims" aria-selected="false" aria-controls="panel-dims" tabindex="-1" data-eng-tab="dims">
+                <span class="tab__index">B</span> Dimensions
+              </button>
+              <button class="tab" role="tab" id="tab-module" aria-selected="false" aria-controls="panel-module" tabindex="-1" data-eng-tab="module">
+                <span class="tab__index">C</span> Output module
+              </button>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-layers" aria-labelledby="tab-layers" data-eng-panel="layers">
+              <p>
+                A 135 mm section coupon of the laminate. Layer thickness is drawn at ×3 so the stack is legible; the real
+                laminate is 2 mm. Separate the layers to see how the conductors sit between cells and core.
+              </p>
+              <div class="control">
+                <div class="control__head">
+                  <label for="explode-range">Layer separation</label>
+                  <output for="explode-range"><span data-explode-pct>0</span>%</output>
+                </div>
+                <input class="range" id="explode-range" type="range" min="0" max="100" step="1" value="0" aria-valuetext="0 percent" data-explode-range />
+              </div>
+              <ol class="callouts" data-callouts="layers">
+                <li data-anno="pv"><b>1</b><span><strong>Photovoltaic cells + ETFE film</strong> 180 mono cells, 0.35 mm, laminated under a 0.4 mm fluoropolymer glazing that sheds water and grit.</span></li>
+                <li data-anno="conductor"><b>2</b><span><strong>Printed conductor mesh</strong> Copper collector grid printed onto the core — strings run through the seams, so no wire ever crosses a hinge.</span></li>
+                <li data-anno="core"><b>3</b><span><strong>Woven textile core</strong> 1.2 mm ripstop polyester with aramid reinforcement threads at 25 mm pitch. This is what folds.</span></li>
+                <li data-anno="backing"><b>4</b><span><strong>Protective backing</strong> 0.6 mm TPU laminate; abrasion layer against rock and gravel, sealed to the binding at the perimeter.</span></li>
+              </ol>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-dims" aria-labelledby="tab-dims" hidden data-eng-panel="dims">
+              <p>Packed, the fifteen panels stack to 38 mm — thirty millimetres of laminate and the 8 mm output module on the outside. Deployed, the sheet covers 1420 × 680 mm.</p>
+              <div class="segmented" role="radiogroup" aria-label="Dimension state" data-dims-state>
+                <button type="button" role="radio" aria-checked="true" data-dims="packed">Packed</button>
+                <button type="button" role="radio" aria-checked="false" data-dims="deployed">Deployed</button>
+              </div>
+              <ol class="callouts" data-callouts="dims">
+                <li data-anno="dim-w"><b>W</b><span><strong>Width</strong> <span data-dim-w>280 mm</span></span></li>
+                <li data-anno="dim-d"><b>D</b><span><strong>Depth</strong> <span data-dim-d>220 mm</span></span></li>
+                <li data-anno="dim-h"><b>H</b><span><strong>Height</strong> <span data-dim-h>38 mm</span></span></li>
+              </ol>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-module" aria-labelledby="tab-module" hidden data-eng-panel="module">
+              <p>The output module is machined aluminium, 72 × 46 × 8 mm, bonded to the underside of the west-edge panel. Ports face outward so cables leave the sheet, not cross it.</p>
+              <ol class="callouts" data-callouts="module">
+                <li data-anno="usbc"><b>1</b><span><strong>USB-C Power Delivery</strong> Up to 140 W (28 V / 5 A EPR). Laptops, cameras, phones, PD power banks.</span></li>
+                <li data-anno="xt60"><b>2</b><span><strong>XT60 output</strong> Up to 180 W at 12–24 V for drone chargers, V-mount packs and power stations.</span></li>
+                <li data-anno="led"><b>3</b><span><strong>Status LED</strong> Steady: charging. Breathing: output limit reached. Fast pulse: fault. Never colour alone — the planner mirrors it in text.</span></li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="eng__stage">
+            <div
+              class="scene scene--eng"
+              id="scene-eng"
+              data-scene="eng"
+              data-bg="#f3f1eb"
+              data-theme="light"
+              tabindex="0"
+              role="group"
+              aria-roledescription="3D viewer"
+              aria-label="Engineering viewer. Shows the layer stack, dimensions or the output module depending on the selected tab. Drag or use arrow keys to orbit."
+            >
+              <figure class="scene__fallback" aria-hidden="true">
+                <svg class="drawing" viewBox="0 0 800 460"><use href="#drawing-packed" /></svg>
+                <figcaption class="scene__status"><span class="scene__status-dot"></span><span data-gl-status>Initialising 3D</span></figcaption>
+              </figure>
+              <div class="scene__overlay">
+                <svg class="leaders" aria-hidden="true" data-leaders></svg>
+                <div class="markers" aria-hidden="true" data-markers></div>
+                <p class="scene__note" data-eng-note>Thickness exaggerated ×3</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="specs" aria-labelledby="specs-title">
+            <h3 class="specs__title" id="specs-title">Specifications</h3>
+            <dl class="specs__list">
+              <div><dt>Peak output</dt><dd>180 W</dd></div>
+              <div><dt>Total weight</dt><dd>1.2 kg</dd></div>
+              <div><dt>Folded</dt><dd>280 × 220 × 38 mm</dd></div>
+              <div><dt>Unfolded</dt><dd>1420 × 680 mm</dd></div>
+              <div><dt>Ingress rating</dt><dd>IP67 dust and water</dd></div>
+              <div><dt>USB-C PD</dt><dd>up to 140 W</dd></div>
+              <div><dt>XT60 output</dt><dd>12–24 V, up to 180 W</dd></div>
+              <div><dt>Panels</dt><dd>15 segments · 180 cells</dd></div>
+              <div><dt>Laminate</dt><dd>2 mm · 4 layers</dd></div>
+              <div><dt>Early-access price</dt><dd>$749</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 5 · FIELD SCENARIOS -->
+      <section class="field" id="field" aria-labelledby="field-title">
+        <header class="section-head section-head--dark">
+          <p class="eyebrow"><span class="eyebrow__index">NG-05</span> In the field</p>
+          <h2 class="section-title" id="field-title">Three crews, three skies, one surface.</h2>
+        </header>
+
+        <div class="field__layout">
+          <div class="field__tabs" role="tablist" aria-label="Field scenarios" aria-orientation="vertical" data-field-tabs>
+            <button class="ftab" role="tab" id="ftab-film" aria-selected="true" aria-controls="fpanel-film" data-field-tab="film">
+              <span class="ftab__index">S1</span>
+              <span class="ftab__title">Remote film production</span>
+              <span class="ftab__coords">23.4°S 68.0°W · 2,400 m</span>
+            </button>
+            <button class="ftab" role="tab" id="ftab-photo" aria-selected="false" aria-controls="fpanel-photo" tabindex="-1" data-field-tab="photo">
+              <span class="ftab__index">S2</span>
+              <span class="ftab__title">Multi-day photography</span>
+              <span class="ftab__coords">68.2°N 13.6°E · Sea level</span>
+            </button>
+            <button class="ftab" role="tab" id="ftab-research" aria-selected="false" aria-controls="fpanel-research" tabindex="-1" data-field-tab="research">
+              <span class="ftab__index">S3</span>
+              <span class="ftab__title">Scientific field research</span>
+              <span class="ftab__coords">78.9°N 11.9°E · Glacier station</span>
+            </button>
+          </div>
+
+          <div class="field__stage">
+            <div
+              class="scene scene--field"
+              id="scene-field"
+              data-scene="field"
+              data-bg="#141517"
+              data-theme="dark"
+              tabindex="0"
+              role="group"
+              aria-roledescription="3D viewer"
+              aria-label="Field scenario viewer. Lighting and product configuration change with the selected scenario. Drag or use arrow keys to orbit."
+            >
+              <figure class="scene__fallback" aria-hidden="true">
+                <svg class="drawing" viewBox="0 0 800 460"><use href="#drawing-deployed" /></svg>
+                <figcaption class="scene__status"><span class="scene__status-dot"></span><span data-gl-status>Initialising 3D</span></figcaption>
+              </figure>
+              <div class="scene__overlay">
+                <div class="field__hud">
+                  <span data-field-hud-light>07:10 · Low sun · 14 °C</span>
+                  <span data-field-hud-state>Deployed flat · XT60 + USB-C</span>
+                </div>
+              </div>
+            </div>
+            <svg class="field__contours" viewBox="0 0 800 300" aria-hidden="true" preserveAspectRatio="none">
+              <path d="M0 240c120-40 200 20 320-10s200-90 300-60 120 40 180 30" />
+              <path d="M0 270c140-60 240 10 360-20s180-70 280-50 100 30 160 20" />
+              <path d="M0 200c100-20 180 30 300 0s220-100 320-70 120 30 180 20" />
+            </svg>
+          </div>
+
+          <div class="field__panels">
+            <article class="fpanel" role="tabpanel" id="fpanel-film" aria-labelledby="ftab-film" data-field-panel="film">
+              <p class="fpanel__kicker">Atacama plateau · 6-person documentary crew · 11 shooting days</p>
+              <h3>Cinema batteries all day, no generator in the frame.</h3>
+              <p>
+                The surface lies flat on the truck bonnet at dawn and moves to the ground by ten. XT60 feeds a V-mount charger
+                for the camera and light packs; USB-C keeps the DIT laptop alive. Dry air and altitude mean 180 W is real for
+                five hours, and nothing rattles in the back of the truck because there is nothing rigid to rattle.
+              </p>
+              <ul class="kit">
+                <li>2 × 98 Wh V-mount packs</li><li>DIT laptop 65 W</li><li>Field monitor via USB-C</li><li>XT60 → V-mount charger</li>
+              </ul>
+            </article>
+            <article class="fpanel" role="tabpanel" id="fpanel-photo" aria-labelledby="ftab-photo" hidden data-field-panel="photo">
+              <p class="fpanel__kicker">Lofoten · Solo photographer · 5-day traverse</p>
+              <h3>Packed in the lid pocket, charging from the pack lid at every stop.</h3>
+              <p>
+                Half-deployed — one strip, five panels — draped over the pack on breaks, fully open at camp. Mixed Arctic
+                light means harvest is modest, but four camera batteries and a phone need under 200 Wh a day. The 1.2 kg is
+                lighter than the spare batteries it replaces.
+              </p>
+              <ul class="kit">
+                <li>4 × 16 Wh camera batteries</li><li>Phone + GPS watch</li><li>Headlamp via USB-C</li><li>Packed for the walk-in</li>
+              </ul>
+            </article>
+            <article class="fpanel" role="tabpanel" id="fpanel-research" aria-labelledby="ftab-research" hidden data-field-panel="research">
+              <p class="fpanel__kicker">Svalbard · Glaciology team · 3-week station</p>
+              <h3>Pegged flat on the moraine, running a logger, a drone and the sat link.</h3>
+              <p>
+                Overcast is the default here, so the team runs two surfaces in parallel into a station battery over XT60,
+                and the planner tells them exactly how thin the margin is. IP67 matters when the sensor pit floods; folding
+                in gloves matters at −8 °C, and the perimeter stitch is what you find in the whiteout.
+              </p>
+              <ul class="kit">
+                <li>Drone 77 Wh flight batteries</li><li>Data logger + satellite modem</li><li>Station battery over XT60</li><li>Second surface in parallel</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 + 7 · RESERVE, FAQ -->
+      <section class="reserve" id="reserve" aria-labelledby="reserve-title">
+        <div class="reserve__layout">
+          <div class="reserve__copy">
+            <p class="eyebrow"><span class="eyebrow__index">NG-06</span> Early access</p>
+            <h2 class="section-title" id="reserve-title">Reserve a NOMAD GRID for the first production run.</h2>
+            <p class="section-lede">
+              Early-access price <strong class="price">$749</strong>, against a planned retail of $899. Reserving adds you
+              to the list; there is no payment now and no obligation. We will write once with a delivery window and once
+              when your unit is ready.
+            </p>
+            <div
+              class="scene scene--reserve"
+              id="scene-reserve"
+              data-scene="reserve"
+              data-bg="#f3f1eb"
+              data-theme="light"
+              role="img"
+              aria-label="NOMAD GRID folding back down into its packed form."
+            >
+              <figure class="scene__fallback" aria-hidden="true">
+                <svg class="drawing" viewBox="0 0 800 460"><use href="#drawing-packed" /></svg>
+                <figcaption class="scene__status"><span class="scene__status-dot"></span><span data-gl-status>Initialising 3D</span></figcaption>
+              </figure>
+              <div class="scene__overlay">
+                <div class="readout readout--reserve">
+                  <span class="readout__label">Packed</span>
+                  <span class="readout__value">280 × 220 × 38 mm · 1.2 kg</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form class="form" data-reserve-form novalidate>
+            <div class="form__field">
+              <label for="f-name">Name</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-error" />
+              <p class="form__error" id="f-name-error" role="alert" hidden></p>
+            </div>
+            <div class="form__field">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-email-error" />
+              <p class="form__error" id="f-email-error" role="alert" hidden></p>
+            </div>
+            <div class="form__field">
+              <label for="f-use">Intended use</label>
+              <select id="f-use" name="use" required aria-describedby="f-use-error">
+                <option value="">Choose one</option>
+                <option value="film">Film and video production</option>
+                <option value="photo">Photography</option>
+                <option value="research">Scientific field research</option>
+                <option value="remote">Remote work and travel</option>
+                <option value="other">Something else</option>
+              </select>
+              <p class="form__error" id="f-use-error" role="alert" hidden></p>
+            </div>
+            <div class="form__field">
+              <label for="f-notes">Anything we should know <span class="form__optional">(optional)</span></label>
+              <textarea id="f-notes" name="notes" rows="3" placeholder="Where will it live, and what does it need to charge?"></textarea>
+            </div>
+            <p class="form__status" data-form-status role="status" aria-live="polite"></p>
+            <button class="button button--primary button--block" type="submit" data-submit>
+              <span class="button__label">Reserve early access</span>
+              <span class="button__meta">$749</span>
+            </button>
+            <p class="form__fine">No payment now. One reservation per email. We keep your address for this launch only.</p>
+          </form>
+        </div>
+
+        <div class="faq" id="faq" aria-labelledby="faq-title">
+          <h3 class="faq__title" id="faq-title">Questions we hear most</h3>
+          <dl class="faq__list" data-faq>
+            <div class="faq__item">
+              <dt><button type="button" aria-expanded="false" aria-controls="faq-1" id="faq-1-q">How durable is it, really?</button></dt>
+              <dd id="faq-1" hidden aria-labelledby="faq-1-q"><p>The laminate is designed to be walked on, rolled over by a pack and dragged across gravel. Cells are protected by the ETFE film; the ripstop core stops tears from running; the TPU backing takes abrasion. We drop-test the packed unit from 1.5 m onto concrete without loss of output.</p></dd>
+            </div>
+            <div class="faq__item">
+              <dt><button type="button" aria-expanded="false" aria-controls="faq-2" id="faq-2-q">Rain, dust, river crossings?</button></dt>
+              <dd id="faq-2" hidden aria-labelledby="faq-2-q"><p>IP67: dust-tight and rated for immersion to 1 m for 30 minutes. The output module's ports are sealed when unplugged; with a cable in, the connection is rain-safe but not submersible. Rinse salt off with fresh water.</p></dd>
+            </div>
+            <div class="faq__item">
+              <dt><button type="button" aria-expanded="false" aria-controls="faq-3" id="faq-3-q">Which devices can it charge?</button></dt>
+              <dd id="faq-3" hidden aria-labelledby="faq-3-q"><p>Anything that charges over USB-C Power Delivery up to 140 W — laptops, mirrorless cameras with USB-C, phones, power banks, PD battery chargers — and anything that accepts 12–24 V DC through XT60: drone chargers, V-mount and power-station inputs. Use the planner above to check your exact kit.</p></dd>
+            </div>
+            <div class="faq__item">
+              <dt><button type="button" aria-expanded="false" aria-controls="faq-4" id="faq-4-q">Can I use USB-C and XT60 at the same time?</button></dt>
+              <dd id="faq-4" hidden aria-labelledby="faq-4-q"><p>Yes. The module shares the available power between both outputs, with USB-C capped at 140 W. If the combined demand exceeds what the surface is producing, the LED breathes and the devices charge at reduced rate rather than dropping out.</p></dd>
+            </div>
+            <div class="faq__item">
+              <dt><button type="button" aria-expanded="false" aria-controls="faq-5" id="faq-5-q">How portable is 1.2 kg and 38 mm?</button></dt>
+              <dd id="faq-5" hidden aria-labelledby="faq-5-q"><p>Packed, it is the footprint of an A4 notebook and the thickness of two. It fits the laptop sleeve of most packs, a camera-bag lid or a vehicle door pocket. There is no rigid frame, so it can also be stuffed into the gaps in a duffel.</p></dd>
+            </div>
+            <div class="faq__item">
+              <dt><button type="button" aria-expanded="false" aria-controls="faq-6" id="faq-6-q">How many times can it be folded?</button></dt>
+              <dd id="faq-6" hidden aria-labelledby="faq-6-q"><p>The seams are textile hinges with no conductors crossing them, so folding does not fatigue any electrical path. Our design target is 10,000 full fold cycles with less than 3 % output loss; that is roughly ten years of daily use.</p></dd>
+            </div>
+            <div class="faq__item">
+              <dt><button type="button" aria-expanded="false" aria-controls="faq-7" id="faq-7-q">What conditions does 180 W assume?</button></dt>
+              <dd id="faq-7" hidden aria-labelledby="faq-7-q"><p>180 W is peak output under standard test conditions (1,000 W/m², 25 °C cell temperature, clear sky). In the field, expect 70–85 % of that in clear high sun, less under cloud, and plan with the derating the planner applies.</p></dd>
+            </div>
+            <div class="faq__item">
+              <dt><button type="button" aria-expanded="false" aria-controls="faq-8" id="faq-8-q">When will it ship?</button></dt>
+              <dd id="faq-8" hidden aria-labelledby="faq-8-q"><p>Early-access units are planned for the first production run. Reserving holds a place in the queue at $749; you will get a delivery window before any payment is requested, and you can step out at any point.</p></dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="footer__brand">NOMAD GRID</p>
+      <p class="footer__note">A concept product and launch site. NOMAD GRID is fictional; the engineering figures are design targets, not test results.</p>
+      <p class="footer__mono">NG · 180 W · 1.2 kg · 280 × 220 × 38 → 1420 × 680 · IP67</p>
+    </footer>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
 </html>
